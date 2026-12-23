@@ -1,0 +1,9 @@
+{
+  // Cloudflare Workers 静态资源站点配置（供 Workers Builds 自动部署）
+  // name 必须与 Cloudflare 控制台现有 Worker 名一致，否则构建会失败
+  "name": "flow",
+  "compatibility_date": "2026-12-19",
+  "assets": {
+    "directory": "."
+  }
+}

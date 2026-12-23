@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>流程图 · 本地流程图工具</title>
+  <meta name="description" content="零构建、可离线使用的本地流程图工具：手绘感节点、泳道与分组、行内文字格式、键盘快速建流程，支持导出 PNG / PDF / SVG 与本地 JSON 保存。">
+  <meta name="theme-color" content="#f6f1ea">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script>
+    // 移动端仅查看模式：窄屏或触屏主输入设备在首屏渲染前打上标记，避免桌面工具栏闪烁
+    ;(function () {
+      try {
+        var mq = window.matchMedia
+        var mobile =
+          mq('(max-width: 768px)').matches ||
+          (mq('(pointer: coarse)').matches && mq('(hover: none)').matches)
+        if (mobile) document.documentElement.classList.add('is-view-only')
+      } catch (err) {}
+    })()
+  </script>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="toolbar">
+    <a class="brand" href="https://zruer.com" target="_blank" rel="noopener" title="流程图 · zruer.com 工具集">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2.5" y="3.5" width="7.5" height="5.5" rx="1.8"/>
+          <rect x="14" y="15" width="7.5" height="5.5" rx="1.8"/>
+          <path d="M6.2 9v5.2c0 1.6 1.3 2.8 2.8 2.8H14"/>
+        </svg>
+      </span>
+      <span class="brand-name">流程图</span>
+    </a>
+
+    <span class="divider" aria-hidden="true"></span>
+
+    <div class="btn-group">
+      <button class="btn edit-only" id="btn-new" title="新建流程图（可选在本窗口或新标签页打开）">新建</button>
+      <button class="btn edit-only" id="btn-open" title="打开一个或多个 JSON 文件 (Ctrl+O)">打开</button>
+      <button class="btn btn-primary edit-only" id="btn-save" title="保存到当前文件 (Ctrl+S)">保存</button>
+      <button class="btn btn-autosave edit-only" id="btn-autosave" aria-pressed="false" aria-label="自动保存" title="自动保存：关闭（点击开启）">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg>
+        <span class="autosave-label">自动保存</span>
+      </button>
+      <div class="menu-wrap edit-only" id="saveas-wrap">
+        <button class="btn" id="btn-saveas" aria-haspopup="true" aria-expanded="false" title="另存为其他文件">
+          另存为
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="menu" id="saveas-menu" role="menu" hidden>
+          <button class="menu-item" data-kind="json" role="menuitem">
+            <span class="mi-title">JSON 文件</span>
+            <span class="mi-desc">.json · 完整流程图数据，可无损还原</span>
+          </button>
+        </div>
+      </div>
+      <div class="menu-wrap edit-only" id="export-wrap">
+        <button class="btn" id="btn-export" aria-haspopup="true" aria-expanded="false" title="导出为图片（PNG）、PDF、SVG 或 JSON 文件">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          <span class="export-label">导出</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="menu" id="export-menu" role="menu" hidden>
+          <button class="menu-item" data-kind="png" role="menuitem">
+            <span class="mi-title">图片（PNG）</span>
+            <span class="mi-desc">.png · 高清整图、白色背景，适合分享或插入文档</span>
+          </button>
+          <button class="menu-item" data-kind="pdf" role="menuitem">
+            <span class="mi-title">PDF 文档</span>
+            <span class="mi-desc">.pdf · 单页完整流程图、白色背景，适合打印与分享</span>
+          </button>
+          <button class="menu-item" data-kind="svg" role="menuitem">
+            <span class="mi-title">SVG 矢量图</span>
+            <span class="mi-desc">.svg · 矢量文件，可继续在浏览器或其他软件中查看</span>
+          </button>
+          <button class="menu-item" data-kind="json" role="menuitem">
+            <span class="mi-title">JSON 数据</span>
+            <span class="mi-desc">.json · 导出完整数据文件，可重新打开继续编辑</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <span class="divider" aria-hidden="true"></span>
+
+    <div class="btn-group edit-only">
+      <button class="btn btn-icon" id="btn-undo" title="撤销 (Ctrl+Z)" aria-label="撤销" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+      </button>
+      <button class="btn btn-icon" id="btn-redo" title="重做 (Ctrl+Y)" aria-label="重做" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+      </button>
+    </div>
+
+    <span class="divider" aria-hidden="true"></span>
+
+    <button class="btn edit-only" id="btn-fit" title="缩放并居中显示全部内容 (Ctrl+1)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+      <span class="fit-label">适应画布</span>
+    </button>
+
+    <span class="spacer"></span>
+
+    <a class="btn btn-home" href="https://zruer.com" target="_blank" rel="noopener" title="打开 zruer.com 工具集">
+      <span class="home-label">zruer.com</span>
+    </a>
+    <button class="btn btn-icon" id="btn-help" title="快捷键与使用帮助 (F1)" aria-label="使用帮助">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.3-2.7 4"/><path d="M12 17.4h.01"/></svg>
+    </button>
+  </header>
+
+  <div class="doc-bar">
+    <div class="doc-tabs" id="doc-tabs" role="tablist" aria-label="已打开的文件"></div>
+  </div>
+
+  <main class="stage" id="stage">
+    <div class="canvas-wrap" id="canvas-wrap" tabindex="0" aria-label="流程图画布">
+      <div class="grid-bg" id="grid-bg" aria-hidden="true"></div>
+      <svg class="canvas-svg" id="canvas-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g id="viewport"></g>
+        <g id="overlay"></g>
+      </svg>
+
+      <!-- 形状面板（左侧浮层） -->
+      <aside class="panel shape-panel edit-only" id="shape-panel" aria-label="形状面板">
+        <div class="panel-head">
+          <span class="panel-title">形状</span>
+          <button class="panel-collapse" id="shape-collapse" title="收起形状面板" aria-label="收起形状面板">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg>
+          </button>
+        </div>
+        <div class="panel-body" id="shape-list"></div>
+        <p class="panel-tip">点击添加，或拖到画布指定位置</p>
+      </aside>
+      <button class="panel-fab panel-fab-left edit-only" id="shape-fab" title="展开形状面板" aria-label="展开形状面板" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="7" rx="1.6"/><rect x="14" y="13" width="7" height="7" rx="1.6"/><path d="M6.5 11v3.5c0 1.1.9 2 2 2H14"/></svg>
+      </button>
+
+      <!-- 属性面板（右侧浮层） -->
+      <aside class="panel prop-panel edit-only" id="prop-panel" aria-label="属性面板">
+        <div class="panel-head">
+          <span class="panel-title" id="prop-title">画布</span>
+          <button class="panel-collapse" id="prop-collapse" title="收起属性面板" aria-label="收起属性面板">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 6 6 6-6 6"/></svg>
+          </button>
+        </div>
+        <div class="panel-body" id="prop-body"></div>
+      </aside>
+      <button class="panel-fab panel-fab-right edit-only" id="prop-fab" title="展开属性面板" aria-label="展开属性面板" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9"/><path d="M17 6h3"/><path d="M4 12h3"/><path d="M11 12h9"/><path d="M4 18h9"/><path d="M17 18h3"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="18" r="2"/></svg>
+      </button>
+
+      <!-- 多选工具条 -->
+      <div class="multi-bar edit-only" id="multi-bar" hidden role="toolbar" aria-label="多选对齐工具"></div>
+
+      <!-- 文字格式浮动条 -->
+      <div class="fmt-bar" id="fmt-bar" hidden role="toolbar" aria-label="文字格式">
+        <button class="fmt-btn" data-fmt="bold" title="加粗 (Ctrl+B)" aria-label="加粗" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h6a3.6 3.6 0 0 1 0 7.2H7Z"/><path d="M7 12.2h7a3.4 3.4 0 0 1 0 6.8H7Z"/></svg>
+        </button>
+        <button class="fmt-btn" data-fmt="italic" title="斜体 (Ctrl+I)" aria-label="斜体" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5h-4"/><path d="M13 19H9"/><path d="m14 5-4 14"/></svg>
+        </button>
+        <button class="fmt-btn" data-fmt="underline" title="下划线 (Ctrl+U)" aria-label="下划线" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v7a5 5 0 0 0 10 0V4"/><path d="M6 20h12"/></svg>
+        </button>
+        <button class="fmt-btn" data-fmt="strike" title="删除线 (Ctrl+Shift+X)" aria-label="删除线" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6.5c1-1.3 2.5-2 4.4-2 2.3 0 4 1.1 4.5 2.9"/><path d="M7 17.4c.9 1.5 2.6 2.4 4.8 2.4 2.6 0 4.7-1.4 4.7-3.6 0-.7-.2-1.3-.5-1.8"/><path d="M4 12h16"/></svg>
+        </button>
+        <button class="fmt-btn fmt-btn-hl" data-fmt="highlight" title="高亮 (Ctrl+Shift+H)" aria-label="高亮" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 4.5 5 5-8.5 8.5-5-5Z"/><path d="m8 16-3 3 4 .6"/><path d="M4 21h16" stroke="#f0a35e" stroke-width="3"/></svg>
+        </button>
+        <span class="fmt-sep" aria-hidden="true"></span>
+        <button class="fmt-btn" data-fmt="clear" title="清除格式" aria-label="清除格式">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+        </button>
+      </div>
+
+      <!-- 文字编辑浮层 -->
+      <div class="editor-layer" id="editor-layer" aria-hidden="true">
+        <div class="rich-text text-editor" id="text-editor" contenteditable="true" spellcheck="false" hidden></div>
+      </div>
+
+      <div class="readonly-badge" id="readonly-badge" hidden>只读查看 · 可用双指或右下角缩放</div>
+      <div class="drop-mask" id="drop-mask" hidden><div class="drop-mask-inner">松开以打开流程图文件（.json）</div></div>
+    </div>
+  </main>
+
+  <footer class="statusbar">
+    <span class="status-text" id="status-text" role="status" aria-live="polite"></span>
+    <span class="status-right">
+      <span class="zoom-ctrl edit-only" aria-label="缩放控制">
+        <button class="zoom-btn" id="zoom-out" title="缩小" aria-label="缩小">−</button>
+        <button class="zoom-label" id="zoom-label" title="恢复 100% (Ctrl+0)">100%</button>
+        <button class="zoom-btn" id="zoom-in" title="放大" aria-label="放大">+</button>
+      </span>
+      <span class="zoom-ctrl view-only-zoom" aria-label="缩放控制">
+        <button class="zoom-btn" id="zoom-out-v" title="缩小" aria-label="缩小">−</button>
+        <button class="zoom-label" id="zoom-label-v" title="适应画布">适应</button>
+        <button class="zoom-btn" id="zoom-in-v" title="放大" aria-label="放大">+</button>
+      </span>
+      <span class="last-saved" id="last-saved"></span>
+    </span>
+  </footer>
+
+  <!-- 通用弹窗 -->
+  <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h3 class="modal-title" id="modal-title"></h3>
+      <p class="modal-msg" id="modal-msg"></p>
+      <p class="modal-detail" id="modal-detail" hidden></p>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+
+  <input type="file" id="file-input" accept=".json,application/json" multiple hidden>
+  <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+  <script src="./js/model.js" defer></script>
+  <script src="./js/shapes.js" defer></script>
+  <script src="./js/geometry.js" defer></script>
+  <script src="./js/render.js" defer></script>
+  <script src="./js/export.js" defer></script>
+  <script src="./js/editor.js" defer></script>
+  <script src="./js/io.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
