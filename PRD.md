@@ -292,10 +292,11 @@
 - 代码：`index.html`、`style.css`、`app.js`、`js/{model,shapes,geometry,render,export,editor,io}.js`（零构建、无第三方运行时依赖），示例「请假审批流程」13 节点 / 9 连线 / 7 个标签。
 - 自动化验证（无头 Chrome，puppeteer-core，`flow-probe1..7.mjs`）：首屏与示例、文字编辑与格式条（含无选区/全选/清除/撤销）、键盘续接（Tab/Enter/Shift 反向/避让/继承扩展/Esc 取消新建/连续续接）、连线（端口拖节点、拖空白建节点、双击标签、清空标签、重连、禁止自连）、属性面板（节点/容器/连线/多选）、容器与嵌套分组（拖入/拖出/带动/删除/撤销）、缩放与对齐吸附、框选与 Shift 加选、多选条对齐/分布/层级、复制粘贴与 Ctrl+D、删除规则、双击交互、自动高度、重做快捷键、文本形状切换、导出（SVG 纯矢量 / PNG / PDF / JSON）、打开（input 上传 / 多文件 / 无效 / 恶意 HTML / 带句柄覆盖保存）、未保存保护（新建/切换/关闭）、自动备份与刷新恢复、自动保存开关（含跨窗口同步、刷新后句柄恢复、无句柄跳过、编辑中跳过）、`?new=1` 新标签页隔离、拖入文件与形状、只读模式（390×844）、1920–1024 响应式无溢出；全部通过，无控制台报错。
 - 门户验证（无头 Chrome，本地文件）：首页 4 张工具卡片（2×2 布局，流程图为海盐蓝）、更新日志 19 条 / 4 页（第 1 页含 V1.3.11）、关于页四款工具与 V1.3.11、1280 / 900 / 390 无横向溢出、无报错。
-- 本地提交：`E:/zruer/flow` 独立仓库首次提交 `8651952`（16 个文件）；`E:/zruer/home` 提交 V1.3.11 门户更新 `8532a10`；均**未推送**，待用户本地试用确认后再推送上线。
+- 本地提交：`E:/zruer/flow` 独立仓库首次提交 `8651952`（16 个文件）；`E:/zruer/home` 提交 V1.3.11 门户更新 `8532a10`；均已推送（见 §11）。
 
-## 11. 上线与发布（待办，2026-12-23 更新）
-- 本地提交：`flow` `8651952`（首次提交）→ `PRD.md` 记录提交哈希；`home` `8532a10`（V1.3.11）。
+## 11. 上线与发布（2026-12-23 已推送，待绑定域名）
+- 推送状态：`zruer-tools/flow` 已创建并推送 `8651952` → `eeebccc`（GitHub REST Git Data API 逐提交推送，远端 SHA 与本地一致，`origin/main` 已跟踪）；`zruer-tools/zruer-home` 已推送 `4be38fe..8532a10`；`zruer.com` 线上已生效并核对通过（首页 4 卡片 / 更新日志 19 条分页 5/5/5/4 首条 V1.3.11 / 关于页 V1.3.11 / 390 与 1280 无溢出 / 无报错）。**仅剩**：Cloudflare 控制台新建 Worker `flow` 连接 `zruer-tools/flow` 并绑定 `flowchart.zruer.com`（当前域名连接被关闭，尚未部署）。
+- 本地提交：`flow` `8651952`（首次提交）→ `eeebccc`（PRD 记录哈希）→ 本记录；`home` `8532a10`（V1.3.11）。
 - 本地目录：`E:/zruer/flow`（独立 git 仓库）；目标远端 `https://github.com/zruer-tools/flow`（待创建仓库）；Cloudflare Worker `flow`（Workers Builds 自动部署 `npx wrangler deploy`，`wrangler.jsonc` 已就绪，name `flow`），自定义域名 `flowchart.zruer.com`（需在 Cloudflare 控制台新建 Worker 连接该仓库并绑定域名）。
 - 上线步骤：① 在 GitHub 组织 `zruer-tools` 新建空仓库 `flow`（不要初始化 README）；② 推送本地 `main`（`git push` 若 TLS 失败，用 GitHub REST Git Data API 逐提交创建 blob/tree/commit 并 PATCH `refs/heads/main`，保持与本地提交 SHA 一致）；③ 在 Cloudflare 控制台新建 Worker `flow` 连接 `zruer-tools/flow`、Build command 留空、Deploy command `npx wrangler deploy`，绑定 `flowchart.zruer.com`；④ 推送 `zruer-home` 更新门户并核对 `zruer.com` 线上版本；⑤ 核对 `flowchart.zruer.com` 页面与 `app.js` 内容。
 - 门户 `E:/zruer/home`：`index.html` 首页工具列表新增流程图卡片（2×2 布局，海盐蓝配色）、meta/og 描述更新；`changelog.html` 新增 V1.3.11（19 条 / 4 页）；`about.html` 四款工具与 V1.3.11；`sitemap.xml` 更新 lastmod；`style.css` 重排工具卡片配色 nth-child。

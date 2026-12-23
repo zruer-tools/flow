@@ -132,9 +132,9 @@ flow/
 
 使用无头 Chrome（puppeteer-core）对 `http://127.0.0.1:8795/index.html` 运行探针脚本（`C:/Users/xx/AppData/Local/Temp/pptr/flow-probe1..7.mjs`），覆盖：示例与首屏、文字编辑与行内格式、键盘续接与撤销、连线创建/标签/重连、属性面板、容器与嵌套分组、拖动吸附与对齐线、多选对齐/分布/层级、复制粘贴、删除规则、双击交互、新建/保存/覆盖/副本、导出 PNG/PDF/SVG/JSON、打开与恶意 JSON 清理、未保存保护、自动备份恢复、自动保存开关、`?new=1`、拖入文件与形状、只读模式、1920–1024 响应式布局；全部通过且无控制台报错。
 
-## 部署（待上线）
+## 部署（已推送，待 Cloudflare 绑定域名）
 
-- GitHub 仓库：`zruer-tools/flow`（独立仓库，`main` 分支）
-- Cloudflare Worker `flow`（Workers Builds 自动部署 `npx wrangler deploy`，静态资源目录 `.`）
-- 自定义域名：`flowchart.zruer.com`
-- 门户 `zruer.com`：首页工具列表、更新日志 V1.3.11、关于页与 sitemap 已在 `zruer-home` 更新
+- GitHub 仓库：`zruer-tools/flow`（独立仓库，`main` 分支，已推送）
+- Cloudflare Worker `flow`（Workers Builds 自动部署 `npx wrangler deploy`，静态资源目录 `.`，需在控制台新建并连接该仓库）
+- 自定义域名：`flowchart.zruer.com`（在 Worker 的 Settings → Domains & Routes 添加 Custom Domain）
+- 门户 `zruer.com`：首页工具列表、更新日志 V1.3.11、关于页与 sitemap 已更新并线上生效
