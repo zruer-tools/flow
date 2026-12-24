@@ -1342,7 +1342,7 @@
     helpRow('拖到空白建节点', '从圆点拖出后松开在空白处，新建节点并连线') +
     helpRow('编辑连线标签', '双击连线或标签；留空保存即移除') +
     helpRow('新建节点', '双击空白处；或从左侧形状面板点击 / 拖入') +
-    helpRow('调整大小', '选中后拖动 8 个控制点；拖连线端点可重连') +
+    helpRow('调整大小', '选中后拖动 4 个角控制点；拖连线端点可重连') +
     helpRow('移动容器', '拖动泳道 / 分组标题条；内部节点随之移动') +
     helpRow('忽略吸附', '拖动时按住 ' + kbd('Alt')) +
     '<div class="help-h">文件与备份</div>' +
@@ -1351,7 +1351,7 @@
     helpRow('自动保存', '工具栏时钟按钮开启，每 30 秒把有修改的当前文件写回本地') +
     helpRow('导出', 'PNG / PDF / SVG / JSON，导出时自动隐藏选中框与网格') +
     '</div></div>' +
-    '<p class="help-foot">提示：打开本地文件与直接覆盖保存需要 Chrome / Edge 桌面版（File System Access API）；其他浏览器会改为下载保存。移动端为只读查看模式。<br>流程图 · zruer.com 工具集 · <a href="https://zruer.com" target="_blank" rel="noopener">返回 zruer.com</a></p>' +
+    '<p class="help-foot">提示：打开本地文件与直接覆盖保存需要 Chrome / Edge 桌面版（File System Access API）；其他浏览器会改为下载保存。移动端为只读查看模式。<br>流程图 · zruer.com 工具集 · <a href="https://zruer.com/flow-guide.html" target="_blank" rel="noopener">查看流程图教程</a> · <a href="https://zruer.com" target="_blank" rel="noopener">返回 zruer.com</a></p>' +
     '</div>';
 
   F.openHelp = function () {
